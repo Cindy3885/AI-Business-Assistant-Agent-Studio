@@ -230,11 +230,16 @@ footer {
 </div>
 
 <script>
+const REPO =
+    "Cindy3885/AI-Business-Assistant-Agent-Studio";
+
+const BRANCH = "main";
+
 const API_BASE =
-    "https://api.github.com/repos/Cindy3885/AI-Business-Assistant-Agent-Studio";
+    "https://api.github.com/repos/" + REPO;
 
 const RAW_BASE =
-    "https://raw.githubusercontent.com/Cindy3885/AI-Business-Assistant-Agent-Studio/main";
+    "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH;
 
 const assistants = [
     {
@@ -279,7 +284,7 @@ const assistants = [
     }
 ];
 
-let folders = [];
+let assistantFolders = [];
 let selectedFolder = null;
 let loadedPrompt = "";
 
@@ -299,69 +304,122 @@ function setStatus(message) {
     statusBox.textContent = message;
 }
 
+function findAssistantFolder(match) {
+    const matches = assistantFolders.filter(folder => {
+        const name = normalise(folder.name);
+
+        return name === match || name.startsWith(match);
+    });
+
+    return matches[0] || null;
+}
+
 async function initialiseStudio() {
     try {
+        setStatus("Searching the complete assistant library...");
+
         const response = await fetch(
-            API_BASE + "/contents/assistants?ref=main"
+            API_BASE + "/git/trees/" + BRANCH + "?recursive=1"
         );
 
         if (!response.ok) {
-            throw new Error("Could not access the assistants folder.");
+            throw new Error(
+                "GitHub could not provide the assistant directory. HTTP " +
+                response.status
+            );
         }
 
         const data = await response.json();
 
-        folders = data.filter(item => item.type === "dir");
+        if (data.truncated) {
+            throw new Error(
+                "GitHub returned an incomplete directory listing."
+            );
+        }
 
-        select.innerHTML = '<option value="">Choose your assistant</option>';
+        const files = data.tree || [];
+
+        assistantFolders = [];
+
+        files.forEach(item => {
+            if (
+                item.type === "blob" &&
+                item.path.toLowerCase().endsWith("/prompt.md")
+            ) {
+                const folderPath = item.path.substring(
+                    0,
+                    item.path.lastIndexOf("/")
+                );
+
+                const folderName = folderPath.split("/").pop();
+
+                assistantFolders.push({
+                    name: folderName,
+                    path: folderPath,
+                    promptPath: item.path
+                });
+            }
+        });
+
+        select.innerHTML =
+            '<option value="">Choose your assistant</option>';
+
+        let foundCount = 0;
 
         assistants.forEach((assistant, index) => {
-            const folder = folders.find(item =>
-                normalise(item.name).includes(assistant.match)
-            );
+            const folder = findAssistantFolder(assistant.match);
 
             const option = document.createElement("option");
+
             option.value = String(index);
             option.textContent = assistant.name;
 
             if (!folder) {
                 option.disabled = true;
-                option.textContent += " (Folder not found)";
+                option.textContent += " (Prompt file not found)";
+            } else {
+                foundCount++;
             }
 
             select.appendChild(option);
         });
 
-        setStatus(
-            "Assistant library connected. " +
-            folders.length + " folders found."
-        );
+        if (foundCount === assistants.length) {
+            setStatus(
+                "Success! All 10 assistant prompt files were located, including files in nested folders."
+            );
+        } else {
+            setStatus(
+                foundCount + " of 10 assistant prompt files located. " +
+                "The remaining files need their actual folder names checked."
+            );
+        }
 
     } catch (error) {
-        setStatus(
-            "Connection problem: " + error.message +
-            " Please refresh the page and try again."
-        );
+        select.innerHTML =
+            '<option value="">Assistant library unavailable</option>';
+
+        setStatus("Connection error: " + error.message);
     }
 }
 
 function updateSelection() {
     const index = select.value;
 
-    loadedPrompt = "";
     selectedFolder = null;
+    loadedPrompt = "";
 
     outputSection.hidden = true;
     outputBox.value = "";
+
+    prepareButton.disabled = true;
+    loadButton.disabled = true;
 
     const readmeLink = document.getElementById("readmeLink");
     const testLink = document.getElementById("testLink");
 
     readmeLink.hidden = true;
     testLink.hidden = true;
-
-    loadButton.disabled = true;
-    prepareButton.disabled = true;
 
     if (index === "") {
         setStatus("Please choose an assistant.");
@@ -370,25 +428,27 @@ function updateSelection() {
 
     const assistant = assistants[Number(index)];
 
-    selectedFolder = folders.find(item =>
-        normalise(item.name).includes(assistant.match)
-    );
+    selectedFolder = findAssistantFolder(assistant.match);
 
     if (!selectedFolder) {
-        setStatus("The folder for this assistant could not be found.");
+        setStatus(
+            "The prompt file for this assistant was not found in the GitHub directory."
+        );
         return;
     }
 
-    const folderPath =
-        "assistants/" + encodeURIComponent(selectedFolder.name);
+    const folderURL = selectedFolder.path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
 
     readmeLink.href =
-        "https://github.com/Cindy3885/AI-Business-Assistant-Agent-Studio/blob/main/" +
-        folderPath + "/README.md";
+        "https://github.com/" + REPO + "/blob/" +
+        BRANCH + "/" + folderURL + "/README.md";
 
     testLink.href =
-        "https://github.com/Cindy3885/AI-Business-Assistant-Agent-Studio/blob/main/" +
-        folderPath + "/test-cases.md";
+        "https://github.com/" + REPO + "/blob/" +
+        BRANCH + "/" + folderURL + "/test-cases.md";
 
     readmeLink.hidden = false;
     testLink.hidden = false;
@@ -396,7 +456,8 @@ function updateSelection() {
     loadButton.disabled = false;
 
     setStatus(
-        assistant.name + " selected. Click Load Assistant Prompt."
+        assistant.name + " selected. Folder located at: " +
+        selectedFolder.path
     );
 }
 
@@ -411,14 +472,18 @@ async function loadPrompt() {
         setStatus("Loading assistant prompt...");
 
         const promptURL =
-            RAW_BASE + "/assistants/" +
-            encodeURIComponent(selectedFolder.name) +
-            "/prompt.md";
+            RAW_BASE + "/" +
+            selectedFolder.promptPath
+                .split("/")
+                .map(encodeURIComponent)
+                .join("/");
 
         const response = await fetch(promptURL);
 
         if (!response.ok) {
-            throw new Error("The prompt.md file could not be found.");
+            throw new Error(
+                "Could not load prompt.md. HTTP " + response.status
+            );
         }
 
         loadedPrompt = await response.text();
@@ -437,6 +502,7 @@ async function loadPrompt() {
         loadedPrompt = "";
         prepareButton.disabled = true;
         setStatus(error.message);
+
     } finally {
         loadButton.disabled = false;
     }
@@ -455,12 +521,11 @@ function prepareInstruction() {
         return;
     }
 
-    const instruction =
+    outputBox.value =
         loadedPrompt +
         "\n\n--- BUSINESS REQUEST ---\n\n" +
         request;
 
-    outputBox.value = instruction;
     outputSection.hidden = false;
 
     setStatus("Your AI instruction has been prepared successfully.");
@@ -469,7 +534,9 @@ function prepareInstruction() {
 async function copyInstruction() {
     try {
         await navigator.clipboard.writeText(outputBox.value);
+
         setStatus("AI instruction copied successfully.");
+
     } catch (error) {
         outputBox.focus();
         outputBox.select();
@@ -487,7 +554,9 @@ async function copyInstruction() {
 select.addEventListener("change", updateSelection);
 loadButton.addEventListener("click", loadPrompt);
 prepareButton.addEventListener("click", prepareInstruction);
-document.getElementById("copyButton").addEventListener("click", copyInstruction);
+
+document.getElementById("copyButton")
+    .addEventListener("click", copyInstruction);
 
 initialiseStudio();
 </script>
