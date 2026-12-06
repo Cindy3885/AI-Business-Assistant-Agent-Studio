@@ -3,304 +3,493 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>AI Assistant Studio | Cindy Swigelaar</title>
+<title>AI Assistant Studio</title>
 
 <style>
-:root {
-  --bg: #101827;
-  --panel: #192538;
-  --panel2: #202f45;
-  --text: #f3f6fb;
-  --muted: #a8b5c7;
-  --accent: #8b9cf7;
-  --border: #34445b;
-  --success: #75d6aa;
+* {
+    box-sizing: border-box;
 }
-* { box-sizing: border-box; }
+
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  line-height: 1.6;
+    margin: 0;
+    padding: 30px 16px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: #f1f5f9;
 }
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
 header {
-  padding: 28px 6%;
-  border-bottom: 1px solid var(--border);
-  background: #131f30;
+    margin-bottom: 30px;
 }
-.brand {
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
 }
-h1 { margin: 8px 0; font-size: clamp(27px, 5vw, 42px); }
-header p { color: var(--muted); margin: 0; }
-main { max-width: 1050px; margin: auto; padding: 30px 20px 60px; }
-.intro { margin-bottom: 25px; }
-.intro h2 { margin-bottom: 5px; }
-.intro p { color: var(--muted); margin-top: 0; }
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 25px;
+
+header p {
+    color: #aab7ca;
+    line-height: 1.6;
 }
-.stat, .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+
+.panel {
+    background: #1c293b;
+    border: 1px solid #34445c;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
 }
-.stat { padding: 16px; }
-.stat strong { display: block; font-size: 25px; color: var(--accent); }
-.stat span { color: var(--muted); font-size: 13px; }
-.panel { padding: 22px; margin-bottom: 20px; }
-label { display: block; font-weight: bold; margin: 16px 0 7px; }
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+}
+
 select, textarea {
-  width: 100%;
-  padding: 13px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: #111c2b;
-  color: var(--text);
-  font: inherit;
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #53647d;
+    background: #101827;
+    color: white;
+    font-size: 15px;
 }
-textarea { min-height: 145px; resize: vertical; }
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
 button {
-  padding: 12px 17px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #111827;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 10px 7px 0 0;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 12px 8px 0 0;
 }
-button.secondary {
-  background: var(--panel2);
-  color: var(--text);
-  border: 1px solid var(--border);
+
+.primary {
+    background: #6875ed;
+    color: white;
 }
-button:disabled { opacity: .5; cursor: not-allowed; }
-.links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 15px; }
-a { color: #b5c1ff; }
-.status { color: var(--muted); font-size: 14px; margin-top: 12px; }
-.status.success { color: var(--success); }
-.preview {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: #111c2b;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 15px;
-  max-height: 400px;
-  overflow-y: auto;
-  color: #dce5f2;
-  font-size: 13px;
+
+.secondary {
+    background: #34445c;
+    color: white;
 }
+
+button:hover {
+    opacity: 0.88;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.links a {
+    color: #aab7ff;
+    text-decoration: none;
+}
+
+.links a:hover {
+    text-decoration: underline;
+}
+
+.status {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 7px;
+    background: #26374d;
+    color: #dbeafe;
+    line-height: 1.5;
+}
+
+.output {
+    margin-top: 22px;
+}
+
+.output textarea {
+    min-height: 220px;
+}
+
+.small {
+    font-size: 13px;
+    color: #aab7ca;
+    line-height: 1.6;
+}
+
 footer {
-  border-top: 1px solid var(--border);
-  text-align: center;
-  color: var(--muted);
-  padding: 25px;
-  font-size: 13px;
-}
-@media(max-width:600px) {
-  .stats { grid-template-columns: 1fr; }
-  .panel { padding: 16px; }
-  button { width: 100%; margin-right: 0; }
+    text-align: center;
+    color: #8493a9;
+    font-size: 13px;
+    padding: 25px 0;
 }
 </style>
 </head>
 
 <body>
 
+<div class="container">
+
 <header>
-  <div class="brand">Cindy Swigelaar | Digital Solutions</div>
-  <h1>AI Assistant Studio</h1>
-  <p>Practical AI assistants for everyday business operations.</p>
+    <h1>AI Assistant Studio</h1>
+    <p>
+        Your central workspace for practical business AI assistants.
+        Choose an assistant, enter your request and prepare an AI instruction.
+    </p>
 </header>
 
-<main>
+<div class="panel">
+    <h2>Choose Your Assistant</h2>
 
-<section class="intro">
-  <h2>One workspace. Ten business assistants.</h2>
-  <p>Select an assistant, describe the task and prepare its instructions for use with an AI platform.</p>
-</section>
+    <label for="assistantSelect">Select an assistant</label>
 
-<section class="stats">
-  <div class="stat">
-    <strong>10</strong>
-    <span>Business assistants</span>
-  </div>
-  <div class="stat">
-    <strong>1</strong>
-    <span>Central workspace</span>
-  </div>
-  <div class="stat">
-    <strong>Free</strong>
-    <span>No paid API required</span>
-  </div>
-</section>
+    <select id="assistantSelect">
+        <option value="">Loading assistants...</option>
+    </select>
 
-<section class="panel">
-  <h2>Choose your assistant</h2>
+    <div class="links">
+        <a id="readmeLink" href="#" target="_blank" hidden>Assistant README</a>
+        <a id="testLink" href="#" target="_blank" hidden>Test Cases</a>
+    </div>
 
-  <label for="assistant">Select an assistant</label>
-  <select id="assistant">
-    <option value="business-operations-assistant">1. Business Operations Assistant</option>
-    <option value="customer-service-response-assistant">2. Customer Service Response Assistant</option>
-    <option value="customer-complaint-categorisation-assistant">3. Customer Complaint Categorisation Assistant</option>
-    <option value="email-document-drafting-assistant">4. Email & Document Drafting Assistant</option>
-    <option value="supplier-communication-assistant">5. Supplier Communication Assistant</option>
-    <option value="meeting-task-summary-assistant">6. Meeting & Task Summary Assistant</option>
-    <option value="business-problem-identification-assistant">7. Business Problem Identification Assistant</option>
-    <option value="business-procedure-policy-assistant">8. Business Procedure & Policy Assistant</option>
-    <option value="sales-enquiry-qualification-assistant">9. Sales Enquiry Qualification Assistant</option>
-    <option value="business-information-knowledge-assistant">10. Business Information & Knowledge Assistant</option>
-  </select>
+    <div id="status" class="status">
+        Connecting to your assistant library...
+    </div>
+</div>
 
-  <div class="links">
-    <a id="readmeLink" href="#" target="_blank">Assistant README</a>
-    <a id="testLink" href="#" target="_blank">Test cases</a>
-  </div>
+<div class="panel">
+    <h2>How Would You Like the Assistant to Help?</h2>
 
-  <label for="request">What would you like the assistant to help with?</label>
-  <textarea id="request" placeholder="Describe the business problem, request or task here..."></textarea>
+    <label for="userRequest">Your business request</label>
 
-  <button id="prepareButton">Prepare AI instruction</button>
-  <button class="secondary" id="loadButton">Load assistant prompt</button>
+    <textarea
+        id="userRequest"
+        placeholder="Describe the business task, question or problem you want help with..."
+    ></textarea>
 
-  <p class="status" id="status">Select an assistant and load its prompt to begin.</p>
-</section>
+    <button class="secondary" id="loadButton" disabled>
+        Load Assistant Prompt
+    </button>
 
-<section class="panel">
-  <h2>Prepared AI instruction</h2>
-  <p class="status">Review the complete instruction before copying it into your AI platform.</p>
-  <div class="preview" id="preview">Your prepared instruction will appear here.</div>
-  <button id="copyButton" class="secondary" disabled>Copy complete instruction</button>
-</section>
+    <button class="primary" id="prepareButton" disabled>
+        Prepare AI Instruction
+    </button>
 
-</main>
+    <div class="output" id="outputSection" hidden>
+        <label for="preparedOutput">Prepared AI Instruction</label>
+
+        <textarea id="preparedOutput" readonly></textarea>
+
+        <button class="primary" id="copyButton">
+            Copy AI Instruction
+        </button>
+
+        <p class="small">
+            Copy this instruction and paste it into your chosen AI platform.
+            This Studio prepares instructions; it does not generate AI responses itself.
+        </p>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>About the Studio</h2>
+    <p class="small">
+        The AI Assistant Studio brings ten specialised business assistants
+        together in one workspace. It provides a foundation for practical
+        AI demonstrations and future workflow automation integrations.
+    </p>
+</div>
 
 <footer>
-  AI Assistant Studio · Created by Cindy Swigelaar
+    Created by Cindy Swigelaar
 </footer>
 
+</div>
+
 <script>
-const assistantSelect = document.getElementById("assistant");
-const requestInput = document.getElementById("request");
-const preview = document.getElementById("preview");
-const statusText = document.getElementById("status");
-const prepareButton = document.getElementById("prepareButton");
+const API_BASE =
+    "https://api.github.com/repos/Cindy3885/AI-Business-Assistant-Agent-Studio";
+
+const RAW_BASE =
+    "https://raw.githubusercontent.com/Cindy3885/AI-Business-Assistant-Agent-Studio/main";
+
+const assistants = [
+    {
+        name: "Business Operations Assistant",
+        match: "businessoperations"
+    },
+    {
+        name: "Customer Service Response Assistant",
+        match: "customerserviceresponse"
+    },
+    {
+        name: "Customer Complaint Categorisation Assistant",
+        match: "customercomplaintcategorisation"
+    },
+    {
+        name: "Email & Document Drafting Assistant",
+        match: "emaildocumentdrafting"
+    },
+    {
+        name: "Supplier Communication Assistant",
+        match: "suppliercommunication"
+    },
+    {
+        name: "Meeting & Task Summary Assistant",
+        match: "meetingtasksummary"
+    },
+    {
+        name: "Business Problem Identification Assistant",
+        match: "businessproblemidentification"
+    },
+    {
+        name: "Business Procedure & Policy Assistant",
+        match: "businessprocedurepolicy"
+    },
+    {
+        name: "Sales Enquiry Qualification Assistant",
+        match: "salesenquiryqualification"
+    },
+    {
+        name: "Business Information & Knowledge Assistant",
+        match: "businessinformationknowledge"
+    }
+];
+
+let folders = [];
+let selectedFolder = null;
+let loadedPrompt = "";
+
+const select = document.getElementById("assistantSelect");
+const statusBox = document.getElementById("status");
 const loadButton = document.getElementById("loadButton");
-const copyButton = document.getElementById("copyButton");
+const prepareButton = document.getElementById("prepareButton");
+const requestBox = document.getElementById("userRequest");
+const outputSection = document.getElementById("outputSection");
+const outputBox = document.getElementById("preparedOutput");
 
-let currentPrompt = "";
-let preparedInstruction = "";
-
-function getFolder() {
-  return "../assistants/" + assistantSelect.value + "/";
+function normalise(value) {
+    return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-function updateLinks() {
-  const folder = getFolder();
-  document.getElementById("readmeLink").href = folder + "README.md";
-  document.getElementById("testLink").href = folder + "test-cases.md";
+function setStatus(message) {
+    statusBox.textContent = message;
+}
+
+async function initialiseStudio() {
+    try {
+        const response = await fetch(
+            API_BASE + "/contents/assistants?ref=main"
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not access the assistants folder.");
+        }
+
+        const data = await response.json();
+
+        folders = data.filter(item => item.type === "dir");
+
+        select.innerHTML = '<option value="">Choose your assistant</option>';
+
+        assistants.forEach((assistant, index) => {
+            const folder = folders.find(item =>
+                normalise(item.name).includes(assistant.match)
+            );
+
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = assistant.name;
+
+            if (!folder) {
+                option.disabled = true;
+                option.textContent += " (Folder not found)";
+            }
+
+            select.appendChild(option);
+        });
+
+        setStatus(
+            "Assistant library connected. " +
+            folders.length + " folders found."
+        );
+
+    } catch (error) {
+        setStatus(
+            "Connection problem: " + error.message +
+            " Please refresh the page and try again."
+        );
+    }
+}
+
+function updateSelection() {
+    const index = select.value;
+
+    loadedPrompt = "";
+    selectedFolder = null;
+
+    outputSection.hidden = true;
+    outputBox.value = "";
+
+    const readmeLink = document.getElementById("readmeLink");
+    const testLink = document.getElementById("testLink");
+
+    readmeLink.hidden = true;
+    testLink.hidden = true;
+
+    loadButton.disabled = true;
+    prepareButton.disabled = true;
+
+    if (index === "") {
+        setStatus("Please choose an assistant.");
+        return;
+    }
+
+    const assistant = assistants[Number(index)];
+
+    selectedFolder = folders.find(item =>
+        normalise(item.name).includes(assistant.match)
+    );
+
+    if (!selectedFolder) {
+        setStatus("The folder for this assistant could not be found.");
+        return;
+    }
+
+    const folderPath =
+        "assistants/" + encodeURIComponent(selectedFolder.name);
+
+    readmeLink.href =
+        "https://github.com/Cindy3885/AI-Business-Assistant-Agent-Studio/blob/main/" +
+        folderPath + "/README.md";
+
+    testLink.href =
+        "https://github.com/Cindy3885/AI-Business-Assistant-Agent-Studio/blob/main/" +
+        folderPath + "/test-cases.md";
+
+    readmeLink.hidden = false;
+    testLink.hidden = false;
+
+    loadButton.disabled = false;
+
+    setStatus(
+        assistant.name + " selected. Click Load Assistant Prompt."
+    );
 }
 
 async function loadPrompt() {
-  const folder = getFolder();
-  statusText.textContent = "Loading assistant prompt...";
-  statusText.className = "status";
-  loadButton.disabled = true;
-  prepareButton.disabled = true;
-  copyButton.disabled = true;
-
-  try {
-    const response = await fetch(folder + "prompt.md");
-
-    if (!response.ok) {
-      throw new Error("Prompt file could not be found.");
+    if (!selectedFolder) {
+        setStatus("Please select an assistant first.");
+        return;
     }
 
-    currentPrompt = await response.text();
+    try {
+        loadButton.disabled = true;
+        setStatus("Loading assistant prompt...");
 
-    if (!currentPrompt.trim()) {
-      throw new Error("The prompt file is empty.");
+        const promptURL =
+            RAW_BASE + "/assistants/" +
+            encodeURIComponent(selectedFolder.name) +
+            "/prompt.md";
+
+        const response = await fetch(promptURL);
+
+        if (!response.ok) {
+            throw new Error("The prompt.md file could not be found.");
+        }
+
+        loadedPrompt = await response.text();
+
+        if (!loadedPrompt.trim()) {
+            throw new Error("The prompt file is empty.");
+        }
+
+        prepareButton.disabled = false;
+
+        setStatus(
+            "Assistant prompt loaded successfully. You can now prepare your AI instruction."
+        );
+
+    } catch (error) {
+        loadedPrompt = "";
+        prepareButton.disabled = true;
+        setStatus(error.message);
+    } finally {
+        loadButton.disabled = false;
     }
-
-    statusText.textContent = "Assistant prompt loaded successfully.";
-    statusText.className = "status success";
-    preview.textContent = currentPrompt;
-    prepareButton.disabled = false;
-  } catch (error) {
-    currentPrompt = "";
-    preview.textContent = "Unable to load the prompt. Check that the prompt.md file exists in the selected assistant folder and has been committed to GitHub.";
-    statusText.textContent = error.message;
-    statusText.className = "status";
-  } finally {
-    loadButton.disabled = false;
-  }
 }
 
 function prepareInstruction() {
-  if (!currentPrompt) {
-    statusText.textContent = "Please load the assistant prompt first.";
-    return;
-  }
+    if (!loadedPrompt) {
+        setStatus("Please load the assistant prompt first.");
+        return;
+    }
 
-  const request = requestInput.value.trim();
+    const request = requestBox.value.trim();
 
-  if (!request) {
-    statusText.textContent = "Please enter a business request first.";
-    return;
-  }
+    if (!request) {
+        setStatus("Please enter a business request first.");
+        return;
+    }
 
-  preparedInstruction =
-    currentPrompt +
-    "\n\n---\n\n## Current User Request\n\n" +
-    request +
-    "\n\nPlease respond using the instructions and output format defined above.";
+    const instruction =
+        loadedPrompt +
+        "\n\n--- BUSINESS REQUEST ---\n\n" +
+        request;
 
-  preview.textContent = preparedInstruction;
-  copyButton.disabled = false;
-  statusText.textContent = "Your complete AI instruction is ready.";
-  statusText.className = "status success";
+    outputBox.value = instruction;
+    outputSection.hidden = false;
+
+    setStatus("Your AI instruction has been prepared successfully.");
 }
 
 async function copyInstruction() {
-  if (!preparedInstruction) return;
+    try {
+        await navigator.clipboard.writeText(outputBox.value);
+        setStatus("AI instruction copied successfully.");
+    } catch (error) {
+        outputBox.focus();
+        outputBox.select();
 
-  try {
-    await navigator.clipboard.writeText(preparedInstruction);
-    statusText.textContent = "Complete instruction copied successfully.";
-    statusText.className = "status success";
-  } catch (error) {
-    statusText.textContent = "Copy was blocked by your browser. Select and copy the instruction manually.";
-    statusText.className = "status";
-  }
+        const copied = document.execCommand("copy");
+
+        setStatus(
+            copied
+                ? "AI instruction copied successfully."
+                : "Please select and copy the prepared instruction manually."
+        );
+    }
 }
 
-assistantSelect.addEventListener("change", () => {
-  currentPrompt = "";
-  preparedInstruction = "";
-  preview.textContent = "Load the selected assistant prompt to begin.";
-  copyButton.disabled = true;
-  prepareButton.disabled = true;
-  statusText.textContent = "Assistant selected. Load its prompt to continue.";
-  statusText.className = "status";
-  updateLinks();
-});
-
+select.addEventListener("change", updateSelection);
 loadButton.addEventListener("click", loadPrompt);
 prepareButton.addEventListener("click", prepareInstruction);
-copyButton.addEventListener("click", copyInstruction);
+document.getElementById("copyButton").addEventListener("click", copyInstruction);
 
-updateLinks();
+initialiseStudio();
 </script>
 
 </body>
