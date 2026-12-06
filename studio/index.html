@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>AI Assistant Studio | Cindy Swigelaar</title>
+
+<style>
+:root {
+  --bg: #101827;
+  --panel: #192538;
+  --panel2: #202f45;
+  --text: #f3f6fb;
+  --muted: #a8b5c7;
+  --accent: #8b9cf7;
+  --border: #34445b;
+  --success: #75d6aa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+header {
+  padding: 28px 6%;
+  border-bottom: 1px solid var(--border);
+  background: #131f30;
+}
+.brand {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+h1 { margin: 8px 0; font-size: clamp(27px, 5vw, 42px); }
+header p { color: var(--muted); margin: 0; }
+main { max-width: 1050px; margin: auto; padding: 30px 20px 60px; }
+.intro { margin-bottom: 25px; }
+.intro h2 { margin-bottom: 5px; }
+.intro p { color: var(--muted); margin-top: 0; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+}
+.stat, .panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.stat { padding: 16px; }
+.stat strong { display: block; font-size: 25px; color: var(--accent); }
+.stat span { color: var(--muted); font-size: 13px; }
+.panel { padding: 22px; margin-bottom: 20px; }
+label { display: block; font-weight: bold; margin: 16px 0 7px; }
+select, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #111c2b;
+  color: var(--text);
+  font: inherit;
+}
+textarea { min-height: 145px; resize: vertical; }
+button {
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #111827;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 10px 7px 0 0;
+}
+button.secondary {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+.links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 15px; }
+a { color: #b5c1ff; }
+.status { color: var(--muted); font-size: 14px; margin-top: 12px; }
+.status.success { color: var(--success); }
+.preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #111c2b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  max-height: 400px;
+  overflow-y: auto;
+  color: #dce5f2;
+  font-size: 13px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+  font-size: 13px;
+}
+@media(max-width:600px) {
+  .stats { grid-template-columns: 1fr; }
+  .panel { padding: 16px; }
+  button { width: 100%; margin-right: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">Cindy Swigelaar | Digital Solutions</div>
+  <h1>AI Assistant Studio</h1>
+  <p>Practical AI assistants for everyday business operations.</p>
+</header>
+
+<main>
+
+<section class="intro">
+  <h2>One workspace. Ten business assistants.</h2>
+  <p>Select an assistant, describe the task and prepare its instructions for use with an AI platform.</p>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <strong>10</strong>
+    <span>Business assistants</span>
+  </div>
+  <div class="stat">
+    <strong>1</strong>
+    <span>Central workspace</span>
+  </div>
+  <div class="stat">
+    <strong>Free</strong>
+    <span>No paid API required</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Choose your assistant</h2>
+
+  <label for="assistant">Select an assistant</label>
+  <select id="assistant">
+    <option value="business-operations-assistant">1. Business Operations Assistant</option>
+    <option value="customer-service-response-assistant">2. Customer Service Response Assistant</option>
+    <option value="customer-complaint-categorisation-assistant">3. Customer Complaint Categorisation Assistant</option>
+    <option value="email-document-drafting-assistant">4. Email & Document Drafting Assistant</option>
+    <option value="supplier-communication-assistant">5. Supplier Communication Assistant</option>
+    <option value="meeting-task-summary-assistant">6. Meeting & Task Summary Assistant</option>
+    <option value="business-problem-identification-assistant">7. Business Problem Identification Assistant</option>
+    <option value="business-procedure-policy-assistant">8. Business Procedure & Policy Assistant</option>
+    <option value="sales-enquiry-qualification-assistant">9. Sales Enquiry Qualification Assistant</option>
+    <option value="business-information-knowledge-assistant">10. Business Information & Knowledge Assistant</option>
+  </select>
+
+  <div class="links">
+    <a id="readmeLink" href="#" target="_blank">Assistant README</a>
+    <a id="testLink" href="#" target="_blank">Test cases</a>
+  </div>
+
+  <label for="request">What would you like the assistant to help with?</label>
+  <textarea id="request" placeholder="Describe the business problem, request or task here..."></textarea>
+
+  <button id="prepareButton">Prepare AI instruction</button>
+  <button class="secondary" id="loadButton">Load assistant prompt</button>
+
+  <p class="status" id="status">Select an assistant and load its prompt to begin.</p>
+</section>
+
+<section class="panel">
+  <h2>Prepared AI instruction</h2>
+  <p class="status">Review the complete instruction before copying it into your AI platform.</p>
+  <div class="preview" id="preview">Your prepared instruction will appear here.</div>
+  <button id="copyButton" class="secondary" disabled>Copy complete instruction</button>
+</section>
+
+</main>
+
+<footer>
+  AI Assistant Studio · Created by Cindy Swigelaar
+</footer>
+
+<script>
+const assistantSelect = document.getElementById("assistant");
+const requestInput = document.getElementById("request");
+const preview = document.getElementById("preview");
+const statusText = document.getElementById("status");
+const prepareButton = document.getElementById("prepareButton");
+const loadButton = document.getElementById("loadButton");
+const copyButton = document.getElementById("copyButton");
+
+let currentPrompt = "";
+let preparedInstruction = "";
+
+function getFolder() {
+  return "../assistants/" + assistantSelect.value + "/";
+}
+
+function updateLinks() {
+  const folder = getFolder();
+  document.getElementById("readmeLink").href = folder + "README.md";
+  document.getElementById("testLink").href = folder + "test-cases.md";
+}
+
+async function loadPrompt() {
+  const folder = getFolder();
+  statusText.textContent = "Loading assistant prompt...";
+  statusText.className = "status";
+  loadButton.disabled = true;
+  prepareButton.disabled = true;
+  copyButton.disabled = true;
+
+  try {
+    const response = await fetch(folder + "prompt.md");
+
+    if (!response.ok) {
+      throw new Error("Prompt file could not be found.");
+    }
+
+    currentPrompt = await response.text();
+
+    if (!currentPrompt.trim()) {
+      throw new Error("The prompt file is empty.");
+    }
+
+    statusText.textContent = "Assistant prompt loaded successfully.";
+    statusText.className = "status success";
+    preview.textContent = currentPrompt;
+    prepareButton.disabled = false;
+  } catch (error) {
+    currentPrompt = "";
+    preview.textContent = "Unable to load the prompt. Check that the prompt.md file exists in the selected assistant folder and has been committed to GitHub.";
+    statusText.textContent = error.message;
+    statusText.className = "status";
+  } finally {
+    loadButton.disabled = false;
+  }
+}
+
+function prepareInstruction() {
+  if (!currentPrompt) {
+    statusText.textContent = "Please load the assistant prompt first.";
+    return;
+  }
+
+  const request = requestInput.value.trim();
+
+  if (!request) {
+    statusText.textContent = "Please enter a business request first.";
+    return;
+  }
+
+  preparedInstruction =
+    currentPrompt +
+    "\n\n---\n\n## Current User Request\n\n" +
+    request +
+    "\n\nPlease respond using the instructions and output format defined above.";
+
+  preview.textContent = preparedInstruction;
+  copyButton.disabled = false;
+  statusText.textContent = "Your complete AI instruction is ready.";
+  statusText.className = "status success";
+}
+
+async function copyInstruction() {
+  if (!preparedInstruction) return;
+
+  try {
+    await navigator.clipboard.writeText(preparedInstruction);
+    statusText.textContent = "Complete instruction copied successfully.";
+    statusText.className = "status success";
+  } catch (error) {
+    statusText.textContent = "Copy was blocked by your browser. Select and copy the instruction manually.";
+    statusText.className = "status";
+  }
+}
+
+assistantSelect.addEventListener("change", () => {
+  currentPrompt = "";
+  preparedInstruction = "";
+  preview.textContent = "Load the selected assistant prompt to begin.";
+  copyButton.disabled = true;
+  prepareButton.disabled = true;
+  statusText.textContent = "Assistant selected. Load its prompt to continue.";
+  statusText.className = "status";
+  updateLinks();
+});
+
+loadButton.addEventListener("click", loadPrompt);
+prepareButton.addEventListener("click", prepareInstruction);
+copyButton.addEventListener("click", copyInstruction);
+
+updateLinks();
+</script>
+
+</body>
+</html>
+
