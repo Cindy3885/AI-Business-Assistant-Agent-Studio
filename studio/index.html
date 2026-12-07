@@ -121,26 +121,21 @@ function setStatus(message){
 statusBox.textContent = message;
 }
 
-/*
-Find the prompt folder for the selected assistant.
-*/
 function findAssistantFolder(match){
-
-const matches = assistantFolders.filter(folder=>{
+return assistantFolders.find(folder=>{
 const name = normalise(folder.name);
 return name === match || name.startsWith(match);
-});
-
-return matches[0] || null;
+}) || null;
 }
 
 /*
-Find a documentation file in the prompt folder first,
-then in the matching outer assistant folder.
+Find documentation in:
+1. The prompt folder itself.
+2. Its matching assistant parent folder.
+3. A matching assistant folder above an intermediate
+   "assistants" directory.
 
-The search stops before entering the shared assistants
-directory, so it cannot accidentally select another
-assistant's README or test file.
+This handles the different folder structures in this repository.
 */
 function findRelatedFile(promptFolderPath,match,fileNames){
 
@@ -149,14 +144,12 @@ let currentPath = promptFolderPath;
 while(currentPath){
 
 const found = repositoryFiles.find(path=>{
-
 const slash = path.lastIndexOf("/");
 const parent = path.substring(0,slash);
 const filename = path.substring(slash + 1).toLowerCase();
 
 return parent === currentPath &&
 fileNames.includes(filename);
-
 });
 
 if(found) return found;
@@ -166,61 +159,64 @@ const lastSlash = currentPath.lastIndexOf("/");
 if(lastSlash === -1) break;
 
 const parentPath = currentPath.substring(0,lastSlash);
-const parentName = currentPath.substring(lastSlash + 1);
+const parentName = parentPath.substring(parentPath.lastIndexOf("/") + 1);
 const normalisedParent = normalise(parentName);
 
+/* Allow a matching assistant parent folder */
+if(normalisedParent === match || normalisedParent.startsWith(match)){
+currentPath = parentPath;
+continue;
+}
+
 /*
-Only move up into a folder whose name belongs
-to the selected assistant.
+Allow one intermediate "assistants" folder only when
+the folder above it belongs to the selected assistant.
 */
-if(
-normalisedParent !== match &&
-!normalisedParent.startsWith(match)
-){
+if(normalisedParent === "assistants"){
+
+const grandParentPath = parentPath.substring(0,parentPath.lastIndexOf("/"));
+
+if(!grandParentPath) break;
+
+const grandParentName = grandParentPath.substring(grandParentPath.lastIndexOf("/") + 1);
+const normalisedGrandParent = normalise(grandParentName);
+
+if(normalisedGrandParent !== match &&
+!normalisedGrandParent.startsWith(match)){
 break;
 }
 
 currentPath = parentPath;
+continue;
+}
+
+break;
 }
 
 return null;
 }
 
 function githubFileUrl(path){
-
 return "https://github.com/" + REPO + "/blob/" + BRANCH + "/" +
 path.split("/").map(encodeURIComponent).join("/");
 }
 
-/*
-Load all repository files from GitHub.
-*/
 async function initialiseStudio(){
 
 try{
 
 setStatus("Searching GitHub for the ten assistant prompt files...");
 
-const response = await fetch(
-API_BASE + "/git/trees/" + BRANCH + "?recursive=1"
-);
+const response = await fetch(API_BASE + "/git/trees/" + BRANCH + "?recursive=1");
 
 if(!response.ok){
-
-throw new Error(
-"GitHub directory request failed. HTTP " + response.status
-);
-
+throw new Error("GitHub directory request failed. HTTP " + response.status);
 }
 
 const data = await response.json();
 
 if(data.truncated){
-
-throw new Error(
-"GitHub returned an incomplete assistant directory."
-);
-
+throw new Error("GitHub returned an incomplete assistant directory.");
 }
 
 repositoryFiles = (data.tree || [])
@@ -229,9 +225,6 @@ repositoryFiles = (data.tree || [])
 
 assistantFolders = [];
 
-/*
-Find every prompt.md file and record its folder.
-*/
 repositoryFiles.forEach(path=>{
 
 if(path.toLowerCase().endsWith("/prompt.md")){
@@ -239,29 +232,22 @@ if(path.toLowerCase().endsWith("/prompt.md")){
 const folderPath = path.substring(0,path.lastIndexOf("/"));
 
 assistantFolders.push({
-
 name:folderPath.split("/").pop(),
 path:folderPath,
 promptPath:path
-
 });
 
 }
 
 });
 
-/*
-Populate the assistant selector.
-*/
-select.innerHTML =
-'<option value="">Choose your assistant</option>';
+select.innerHTML = '<option value="">Choose your assistant</option>';
 
 let foundCount = 0;
 
 assistants.forEach((assistant,index)=>{
 
 const folder = findAssistantFolder(assistant.match);
-
 const option = document.createElement("option");
 
 option.value = String(index);
@@ -282,38 +268,26 @@ select.appendChild(option);
 
 });
 
-setStatus(
-foundCount + " of 10 assistant prompt files found in GitHub."
-);
+setStatus(foundCount + " of 10 assistant prompt files found in GitHub.");
 
 if(foundCount === 0){
-
-throw new Error(
-"No matching assistant prompt files were found. Check the repository folder names."
-);
-
+throw new Error("No matching assistant prompt files were found. Check the repository folder names.");
 }
 
 }catch(error){
 
-select.innerHTML =
-'<option value="">Assistant library unavailable</option>';
-
+select.innerHTML = '<option value="">Assistant library unavailable</option>';
 setStatus("GitHub connection error: " + error.message);
 
 }
 
 }
 
-/*
-Handle assistant selection and documentation links.
-*/
 function updateSelection(){
 
 const index = select.value;
 
 selectedFolder = null;
-
 generateButton.disabled = true;
 outputSection.hidden = true;
 responseOutput.value = "";
@@ -342,32 +316,19 @@ return;
 
 }
 
-/*
-README can be in the inner prompt folder or
-the matching outer assistant folder.
-*/
+/* Find documentation in the correct assistant folder structure */
 const readmePath = findRelatedFile(
 selectedFolder.path,
 assistant.match,
 ["readme.md"]
 );
 
-/*
-Test cases can also be found in either location.
-*/
 const testPath = findRelatedFile(
 selectedFolder.path,
 assistant.match,
-[
-"test-cases.md",
-"test_cases.md",
-"testcases.md"
-]
+["test-cases.md","test_cases.md","testcases.md"]
 );
 
-/*
-Show the README link if the file exists.
-*/
 if(readmePath){
 
 readmeLink.href = githubFileUrl(readmePath);
@@ -375,9 +336,6 @@ readmeLink.hidden = false;
 
 }
 
-/*
-Show the test cases link if the file exists.
-*/
 if(testPath){
 
 testLink.href = githubFileUrl(testPath);
@@ -387,50 +345,34 @@ testLink.hidden = false;
 
 generateButton.disabled = false;
 
-let message =
-assistant.name +
-" selected. Prompt found: " +
-selectedFolder.promptPath;
+let message = assistant.name + " selected. Prompt found: " + selectedFolder.promptPath;
 
 if(!readmePath){
-
-message +=
-"\nREADME file not found in this assistant folder or its matching parent folder.";
-
+message += "\nREADME file not found in this assistant folder or its matching parent folder.";
 }
 
 if(!testPath){
-
-message +=
-"\nTest cases file not found in this assistant folder or its matching parent folder.";
-
+message += "\nTest cases file not found in this assistant folder or its matching parent folder.";
 }
 
 setStatus(message);
 
 }
 
-/*
-Connect to the Google Apps Script backend.
-*/
 function callBackend(promptPath,userRequest){
 
 return new Promise((resolve,reject)=>{
 
-const callbackName =
-"geminiCallback_" + Date.now() + "_" +
+const callbackName = "geminiCallback_" + Date.now() + "_" +
 Math.floor(Math.random()*100000);
 
 const script = document.createElement("script");
-
 let completed = false;
 
 const cleanup = ()=>{
 
 if(script.parentNode){
-
 script.parentNode.removeChild(script);
-
 }
 
 delete window[callbackName];
@@ -442,7 +384,6 @@ const timeout = setTimeout(()=>{
 if(completed) return;
 
 completed = true;
-
 cleanup();
 
 reject(new Error(
@@ -456,20 +397,15 @@ window[callbackName] = function(result){
 if(completed) return;
 
 completed = true;
-
 clearTimeout(timeout);
 cleanup();
 
 if(!result || result.success === false || result.error){
 
 reject(new Error(
-
 result && (result.error || result.message)
-
 ? (result.error || result.message)
-
 : "The backend returned an unsuccessful response."
-
 ));
 
 return;
@@ -510,7 +446,6 @@ script.onerror = ()=>{
 if(completed) return;
 
 completed = true;
-
 clearTimeout(timeout);
 cleanup();
 
@@ -526,9 +461,6 @@ document.body.appendChild(script);
 
 }
 
-/*
-Generate an AI response.
-*/
 async function generateResponse(){
 
 if(!selectedFolder){
@@ -550,43 +482,29 @@ return;
 
 if(request.length > 1500){
 
-setStatus(
-"Please shorten your business request to 1,500 characters or fewer."
-);
-
+setStatus("Please shorten your business request to 1,500 characters or fewer.");
 return;
 
 }
 
 generateButton.disabled = true;
-
 outputSection.hidden = true;
 responseOutput.value = "";
 
-setStatus(
-"Sending your request to Gemini. This may take a few minutes. Please keep this page open..."
-);
+setStatus("Sending your request to Gemini. This may take a few minutes. Please keep this page open...");
 
 try{
 
-const answer = await callBackend(
-selectedFolder.promptPath,
-request
-);
+const answer = await callBackend(selectedFolder.promptPath,request);
 
 responseOutput.value = answer;
-
 outputSection.hidden = false;
 
-setStatus(
-"Success! Your AI assistant has generated a response."
-);
+setStatus("Success! Your AI assistant has generated a response.");
 
 }catch(error){
 
-setStatus(
-"Unable to generate response.\n\n" + error.message
-);
+setStatus("Unable to generate response.\n\n" + error.message);
 
 }finally{
 
@@ -596,15 +514,11 @@ generateButton.disabled = false;
 
 }
 
-/*
-Copy the generated response.
-*/
 async function copyResponse(){
 
 try{
 
 await navigator.clipboard.writeText(responseOutput.value);
-
 setStatus("AI response copied successfully.");
 
 }catch(error){
@@ -615,13 +529,9 @@ responseOutput.select();
 const copied = document.execCommand("copy");
 
 setStatus(
-
 copied
-
 ? "AI response copied successfully."
-
 : "Please select and copy the response manually."
-
 );
 
 }
@@ -629,11 +539,8 @@ copied
 }
 
 select.addEventListener("change",updateSelection);
-
 generateButton.addEventListener("click",generateResponse);
-
-document.getElementById("copyButton")
-.addEventListener("click",copyResponse);
+document.getElementById("copyButton").addEventListener("click",copyResponse);
 
 initialiseStudio();
 
