@@ -1,134 +1,136 @@
-# AI Business Assistant & AI Agent Studio
+## Project Status & Development Handover
 
-A practical AI assistant studio designed to support everyday business operations, communication, administration and decision-making.
+**Current status:** Temporarily paused — 7 December 2026  
+**Reason for pause:** Gemini API returned HTTP 503 errors in both the AI Assistant Studio and Make. This appears to be a temporary service-capacity issue. The project has not been abandoned.
 
-The project brings together a collection of specialised business assistants, each with its own instructions, capabilities and test cases. Users can select an assistant, submit a business-related request and receive an AI-generated response.
+### 1. Project Overview
 
-## Live Studio
+Project 4 demonstrates how AI assistants can support business operations, customer service, administration, decision-making and workflow automation.
 
-**[Open the AI Business Assistant Studio](https://cindy3885.github.io/AI-Business-Assistant-Agent-Studio/studio/)**
+The project combines:
+- AI Assistant Studio
+- Google Apps Script backend
+- Google Gemini API
+- Make for workflow automation
+- Zapier as a secondary integration demonstration
+- Zenzap for team communication
 
-The Studio provides a central interface for accessing and using the available business assistants.
+The aim is to demonstrate how AI assistants can work alongside existing business systems rather than replacing them.
 
-## Project Overview
+**Live application:**  
+https://cindy3885.github.io/AI-Business-Assistant-Agent-Studio/studio/
 
-Small businesses often spend significant time handling repetitive administrative tasks, responding to enquiries, managing customer communication and organising information.
+**GitHub repository:**  
+https://github.com/Cindy3885/AI-Business-Assistant-Agent-Studio
 
-This project explores how AI assistants can help simplify these activities, improve consistency and support more efficient business processes.
+### 2. Completed Work
 
-Rather than relying on one general-purpose assistant, the Studio uses specialised assistants designed for different business functions.
+- AI Assistant Studio created and published using GitHub Pages.
+- Specialised business assistants and their prompt/test-case files added.
+- Google Apps Script backend connected to Gemini.
+- Gemini API key configured in Apps Script properties.
+- Make custom webhook created and tested successfully.
+- Webhook successfully receives customer complaint information.
+- Google Sheets connection established in Make.
+- Existing VANTIQ Business Automation Hub spreadsheet reused.
+- Separate worksheet named `AI Complaint Register` created.
+- Complaint information successfully added to Google Sheets through Make.
+- Gemini Generate a Response module configured in Make.
+- System instructions created for AI complaint analysis.
+- JSON output format defined for structured AI results.
+- JSON Parse module added and configured.
+- Final Google Sheets Update a Row module configured to write the AI results back into the complaint register.
 
-## Available AI Assistants
+### 3. Current Make Workflow
 
-The Studio currently includes ten specialised assistants:
+The current scenario is configured in this order:
 
-1. **Business Operations Assistant** – Supports operational planning, process improvement and everyday business activities.
-2. **Customer Service Response Assistant** – Helps prepare professional and appropriate customer responses.
-3. **Customer Complaint Categorisation Assistant** – Identifies complaint categories, issues and appropriate next steps.
-4. **Email & Document Drafting Assistant** – Helps draft and structure business correspondence and documents.
-5. **Supplier Communication Assistant** – Supports supplier enquiries, follow-ups and professional communication.
-6. **Meeting & Task Summary Assistant** – Organises meeting notes, actions, responsibilities and follow-ups.
-7. **Business Problem Identification Assistant** – Helps identify operational problems and potential areas for improvement.
-8. **Business Procedure & Policy Assistant** – Supports the drafting and organisation of business procedures and policies.
-9. **Sales Enquiry Qualification Assistant** – Helps assess incoming sales enquiries and identify relevant information.
-10. **Business Information & Knowledge Assistant** – Helps organise and interpret business information.
+1. Custom Webhook
+2. Google Sheets — Add a Row
+3. Google Gemini AI — Generate a Response
+4. Google Sheets — Update a Row
+5. JSON — Parse JSON
+6. Google Sheets — Update a Row
 
-Each assistant has its own prompt and supporting documentation.
+The final Google Sheets Update a Row module is intended to populate the AI-generated information in the original complaint record.
 
-## How the Studio Works
+### 4. AI Complaint Register
 
-1. The user opens the Studio.
-2. The available assistants are loaded from the GitHub repository.
-3. The user selects an assistant.
-4. The Studio retrieves the corresponding assistant prompt.
-5. The user submits a business-related request.
-6. The request and prompt are sent to the backend.
-7. The backend connects to Gemini to generate a response.
-8. The generated response is displayed in the Studio and can be copied.
+The separate Google Sheets worksheet contains these columns:
 
-## Technology & Tools
+- Date Received
+- Customer Name
+- Email Address
+- Complaint Details
+- Complaint Category
+- Urgency
+- AI Summary
+- Suggested Response
+- Review Status
+- Resolution Status
 
-- **HTML** – Studio interface and structure.
-- **CSS** – Layout and styling.
-- **JavaScript** – Application logic and interaction.
-- **GitHub** – Source code, assistant documentation and version control.
-- **GitHub Pages** – Hosting the Studio.
-- **Google Apps Script** – Backend request handling.
-- **Google Gemini** – AI response generation.
+The intended process is to retain the original complaint information and add AI-generated analysis and a suggested response.
 
-The project uses a lightweight web-based structure and free development and hosting tools.
+### 5. Testing Results
 
-## Repository Structure
+| Component | Status |
+|---|---|
+| Make custom webhook | Successfully tested |
+| Webhook data received | Successful |
+| Google Sheets — Add a Row | Successfully tested |
+| Gemini API in Make | HTTP 503 error |
+| JSON Parse module | Configured, not successfully tested |
+| Final Google Sheets update | Configured, not successfully verified |
+| Complete end-to-end workflow | Still needs testing |
 
-```text
-AI-Business-Assistant-Agent-Studio/
-│
-├── assistants/
-│   ├── business-operations-assistants/
-│   ├── customer-service-response-assistant/
-│   ├── customer-complaint-categorisation-assistant/
-│   ├── email-document-drafting-assistant/
-│   ├── supplier-communication-assistant/
-│   ├── meeting-task-summary-assistant/
-│   ├── business-problem-identification-assistant/
-│   ├── business-procedure-policy-assistant/
-│   ├── sales-enquiry-qualification-assistant/
-│   └── business-information-knowledge-assistant/
-│
-├── studio/
-│   └── index.html
-│
-├── index.html
-└── README.md
-```
+**Important:** The first test successfully created a complaint record in Google Sheets, but the Gemini module returned:
 
-Individual assistant folders contain supporting files such as:
+`HTTP 503 — Couldn't connect. This module is currently experiencing higher demand.`
 
-- `README.md` – Assistant overview and intended use.
-- `prompt.md` – Instructions that define the assistant's behaviour.
-- `test-cases.md` – Example scenarios used to test the assistant.
+Similar Gemini errors were experienced in the AI Assistant Studio.
 
-## Current Functionality
+This prevented the remaining workflow from completing.
 
-- Central assistant selection interface.
-- Dynamic assistant discovery from the GitHub repository.
-- Retrieval of individual assistant prompts.
-- Assistant-specific documentation and test-case references.
-- Connection to a Google Apps Script backend.
-- Gemini-powered response generation.
-- Display of generated responses.
-- Copy response functionality.
+### 6. Outstanding Work
 
-## Development Focus
+When development resumes:
 
-The project demonstrates practical exploration of AI-assisted business support, including:
+1. Retest Gemini in Make without changing the existing configuration unnecessarily.
+2. Confirm whether Gemini can generate a response successfully.
+3. Test whether the JSON output is valid and can be parsed.
+4. Confirm the final Google Sheets Update a Row module populates all AI-generated fields correctly.
+5. Verify that Review Status defaults to `Pending Review`.
+6. Verify that Resolution Status defaults to `Open`.
+7. Add and test the Date Received field.
+8. Run a complete end-to-end complaint submission.
+9. Check that the original complaint and AI-generated information appear in the correct row.
+10. Document the completed workflow with screenshots and a practical demonstration.
 
-- Business process support.
-- Customer communication.
-- Administrative assistance.
-- Information organisation.
-- Operational problem identification.
-- Prompt design and testing.
-- AI integration through a lightweight backend.
+### 7. Important Development Decisions
 
-Further development can explore workflow automation, business application integrations, human-approved actions and more connected business processes.
+- Project 4 is paused, not abandoned.
+- Do not rebuild the existing Studio or Make scenario.
+- Do not change Gemini providers or API configurations without first reviewing the existing setup.
+- Keep the project free-first and avoid unnecessary paid services.
+- Reuse existing VANTIQ systems wherever practical.
+- Make remains the primary workflow automation platform.
+- Zapier remains a secondary integration demonstration.
+- Zenzap remains part of the planned ecosystem.
+- Zendesk is excluded from Project 4 and reserved for the separate Project 5 mini-project.
+- Prioritise working demonstrations over unnecessary complexity.
 
-## Responsible AI Use
+### 8. Next Development Milestone
 
-AI-generated content should be reviewed before being used in real business situations.
+**Goal:** Complete and demonstrate one working AI-assisted customer complaint workflow.
 
-The assistants are intended to support people with business tasks, not replace human judgement or assume responsibility for business decisions.
+Expected result:
 
-Users should avoid submitting confidential customer, employee or business information unless the system has been appropriately configured to handle it.
+A customer complaint enters through a webhook, is recorded in Google Sheets, analysed by Gemini, converted into structured information, and written back to the complaint register with a suggested response awaiting human approval.
 
-## Project Purpose
-
-The purpose of this project is to demonstrate how specialised AI assistants can be designed, structured and integrated into a practical business-facing application.
-
-It forms part of a broader portfolio exploring business operations, digital solutions, workflow improvement and practical AI implementation.
+The workflow must be tested successfully before it is described as fully operational.
 
 ---
 
-**Created by Cindy Swigelaar**
+**Last development update: 7 December 2026**
 
-Independent Business Operations & Digital Solutions
+Project 4 is on hold while Gemini availability is unreliable. Development will resume from the outstanding work listed above.
