@@ -91,6 +91,9 @@ Similar Gemini errors were experienced in the AI Assistant Studio.
 
 This prevented the remaining workflow from completing.
 
+(1.png)
+(2.png)
+
 ### 6. Outstanding Work
 
 When development resumes:
